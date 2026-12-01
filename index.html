@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrientIAmoci</title>
+<style>
+  :root{
+    --cielo-1:#bfe6ff; --cielo-2:#eaf7ff; --prato-1:#9bd770; --prato-2:#6fbf4a;
+    --testo:#1d2a3a; --accento:#ff7a3d; --carta:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--testo);background:var(--cielo-2)}
+  header{
+    height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;
+    background:rgba(255,255,255,.85);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.08);
+    position:relative;z-index:10;
+  }
+  header h1{font-size:22px;margin:0 8px 0 0;white-space:nowrap}
+  header h1 span{color:var(--accento)}
+  #classi{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin;padding:4px 0}
+  #classi button,.tasto{
+    border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600;cursor:pointer;
+    background:#eef2f7;color:var(--testo);white-space:nowrap;transition:background .2s,transform .1s
+  }
+  #classi button:hover,.tasto:hover{background:#dfe6ef}
+  #classi button.attiva{background:var(--accento);color:#fff}
+  .tasto{padding:8px 12px}
+
+  #palco{position:absolute;top:64px;left:0;right:0;bottom:0;overflow:hidden;
+    background:linear-gradient(var(--cielo-1),var(--cielo-2) 30%,var(--prato-1) 30.1%,var(--prato-2));
+  }
+  #mondo{position:absolute;inset:0;transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+  .nuvola{position:absolute;background:#fff;border-radius:999px;opacity:.85;animation:nuvola linear infinite}
+  .nuvola::before,.nuvola::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .nuvola::before{width:50%;height:160%;left:15%;top:-70%}
+  .nuvola::after{width:35%;height:120%;left:50%;top:-45%}
+  @keyframes nuvola{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+  .ragazzo{position:absolute;left:0;top:0;transform-origin:50% 100%;cursor:pointer;will-change:transform;
+    transition:opacity .6s, filter .6s}
+  .ragazzo .corpo{position:relative;height:100%;transform-origin:50% 100%}
+  .ragazzo img{display:block;height:100%;width:auto;margin:0 auto;pointer-events:none;user-select:none;
+    filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+  .ragazzo.cornice img{border:5px solid #fff;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.25);filter:none;
+    height:calc(100% - 10px)}
+  .ragazzo .ombra{position:absolute;left:50%;bottom:-6px;width:70%;height:12px;transform:translateX(-50%);
+    background:radial-gradient(rgba(0,0,0,.25),transparent 70%);border-radius:50%}
+  .ragazzo .etichetta{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;
+    background:rgba(255,255,255,.92);padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;
+    white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .ragazzo .etichetta small{font-weight:500;color:var(--accento)}
+  .ragazzo:hover .etichetta{background:var(--accento);color:#fff}
+  .ragazzo:hover .etichetta small{color:#fff}
+  .ragazzo .mano{position:absolute;font-size:0;opacity:0;pointer-events:none;transform-origin:70% 90%}
+
+  /* --- modalità zoom --- */
+  #palco.zoom .ragazzo:not(.scelto){opacity:.25;filter:blur(2px) grayscale(.4)}
+  .ragazzo.scelto .etichetta{opacity:0}
+  .ragazzo.scelto.saluta .corpo{animation:saluto .9s ease-in-out 3}
+  .ragazzo.scelto.saluta .mano{opacity:1;animation:mano .45s ease-in-out infinite alternate}
+  @keyframes saluto{
+    0%,100%{transform:translateY(0) rotate(0)}
+    20%{transform:translateY(-8%) rotate(-4deg)}
+    45%{transform:translateY(0) rotate(4deg)}
+    70%{transform:translateY(-5%) rotate(-2deg)}
+  }
+  @keyframes mano{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+
+  #fumetto{position:absolute;left:50%;bottom:4%;transform:translate(-50%,40px) scale(.9);opacity:0;
+    background:var(--carta);border-radius:24px;padding:16px 30px;font-size:clamp(22px,3.4vw,44px);font-weight:800;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);transition:all .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;
+    text-align:center;white-space:nowrap;z-index:20}
+  #fumetto.visibile{opacity:1;transform:translate(-50%,0) scale(1)}
+  #fumetto small{display:block;font-size:.55em;font-weight:600;color:var(--accento)}
+
+  #vuoto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
+    font-size:20px;padding:24px;color:#2b3b4d}
+  #suggerimento{position:absolute;right:12px;bottom:10px;font-size:13px;background:rgba(255,255,255,.75);
+    padding:4px 10px;border-radius:999px;z-index:5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Orient<span>IA</span>moci</h1>
+  <nav id="classi" aria-label="Classi"></nav>
+  <button class="tasto" id="voce" title="Voce al saluto">🔇</button>
+  <button class="tasto" id="schermo" title="Schermo intero">⛶</button>
+</header>
+
+<main id="palco">
+  <div id="mondo"></div>
+  <div id="fumetto"></div>
+  <div id="vuoto">Nessuna immagine trovata.<br>Aggiungi le foto in <b>classi/&lt;classe&gt;/</b> e lancia <code>python3 organizza.py aggiorna</code>.</div>
+  <div id="suggerimento">Clicca su un ragazzo per salutarlo 👋</div>
+</main>
+
+<script src="classi/manifest.js"></script>
+<script>
+(() => {
+  const CLASSI = window.CLASSI || {};
+  const palco = document.getElementById('palco');
+  const mondo = document.getElementById('mondo');
+  const fumetto = document.getElementById('fumetto');
+  const navClassi = document.getElementById('classi');
+
+  const DURATA_SALUTO = 3200;   // ms in cui il ragazzo saluta
+  const DURATA_ZOOM = 900;      // ms dello zoom (uguale alla transition CSS)
+
+  let ragazzi = [];
+  let scelto = null;
+  let voceAttiva = false;
+  let W = 0, H = 0;
+  let ultimoT = performance.now();
+
+  // ---------- utilità ----------
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const orizzonte = () => H * 0.30;              // dove il prato incontra il cielo
+  const profondita = y => 0.62 + 0.38 * ((y - orizzonte()) / (H - orizzonte())); // 0.62..1
+
+  function altezzaBase(n) {
+    // ragazzi più piccoli se sono tanti
+    const h = H * (n <= 8 ? 0.42 : n <= 16 ? 0.34 : n <= 26 ? 0.28 : 0.23);
+    return Math.max(90, h);
+  }
+
+  // ---------- nuvole ----------
+  function creaNuvole() {
+    for (let i = 0; i < 5; i++) {
+      const n = document.createElement('div');
+      n.className = 'nuvola';
+      const w = rnd(90, 200);
+      Object.assign(n.style, {
+        width: w + 'px', height: w * 0.32 + 'px', top: rnd(4, 20) + '%',
+        animationDuration: rnd(60, 120) + 's', animationDelay: -rnd(0, 120) + 's'
+      });
+      mondo.appendChild(n);
+    }
+  }
+
+  // ---------- classi ----------
+  function creaPulsanti() {
+    const nomi = Object.keys(CLASSI);
+    const voci = nomi.length > 1 ? ['Tutti', ...nomi] : nomi;
+    voci.forEach(nome => {
+      const b = document.createElement('button');
+      b.textContent = nome;
+      b.onclick = () => mostraClasse(nome);
+      navClassi.appendChild(b);
+    });
+    const salvata = (() => { try { return localStorage.getItem('orientiamoci-classe'); } catch { return null; } })();
+    mostraClasse(voci.includes(salvata) ? salvata : voci[0]);
+  }
+
+  function mostraClasse(nome) {
+    if (!nome) { document.getElementById('vuoto').style.display = 'flex'; return; }
+    chiudiZoom(true);
+    try { localStorage.setItem('orientiamoci-classe', nome); } catch {}
+    [...navClassi.children].forEach(b => b.classList.toggle('attiva', b.textContent === nome));
+    const elenco = nome === 'Tutti'
+      ? Object.entries(CLASSI).flatMap(([c, r]) => r.map(x => ({ ...x, classe: c })))
+      : CLASSI[nome].map(x => ({ ...x, classe: nome }));
+    ragazzi.forEach(r => r.el.remove());
+    ragazzi = elenco.map((dati, i) => creaRagazzo(dati, i, elenco.length));
+  }
+
+  // ---------- ragazzi ----------
+  function creaRagazzo(dati, i, n) {
+    const el = document.createElement('div');
+    el.className = 'ragazzo';
+    el.innerHTML = `
+      <div class="corpo">
+        <div class="ombra"></div>
+        <img alt="">
+        <div class="mano">👋</div>
+      </div>
+      <div class="etichetta"></div>`;
+    const img = el.querySelector('img');
+    img.alt = dati.nome;
+    img.src = dati.img;
+    const et = el.querySelector('.etichetta');
+    et.textContent = dati.nome;
+    if (dati.soprannome) {
+      const s = document.createElement('small');
+      s.textContent = ' «' + dati.soprannome + '»';
+      et.appendChild(s);
+    }
+    mondo.appendChild(el);
+
+    const r = {
+      dati, el, img, corpo: el.querySelector('.corpo'), mano: el.querySelector('.mano'),
+      h: altezzaBase(n), larg: 0,
+      // posizione: x = centro, y = piedi
+      x: (W / (n + 1)) * (i + 1) + rnd(-20, 20),
+      y: rnd(orizzonte() + H * 0.18, H - 40),
+      vx: (Math.random() < .5 ? -1 : 1) * rnd(25, 55),
+      ty: 0, fase: rnd(0, 6), stato: 'cammina', timer: rnd(2, 7), salto: 0,
+    };
+    r.ty = r.y;
+    el.style.height = r.h + 'px';
+    img.onload = () => {
+      r.larg = r.h * (img.naturalWidth / img.naturalHeight || 0.5);
+      el.style.width = r.larg + 'px';
+      if (haSfondo(img)) el.classList.add('cornice');
+      posizionaMano(r);
+    };
+    el.addEventListener('click', e => { e.stopPropagation(); zoomSu(r); });
+    return r;
+  }
+
+  // Le immagini IA spesso hanno lo sfondo: in quel caso le mostriamo come "figurina" con cornice.
+  function haSfondo(img) {
+    if (/\.svg$/i.test(img.src)) return false;
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 8;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 8, 8);
+      const d = ctx.getImageData(0, 0, 8, 8).data;
+      const angoli = [0, 7, 56, 63].map(p => d[p * 4 + 3]);
+      return angoli.some(a => a > 200);
+    } catch { return true; } // su file:// alcuni browser non permettono la lettura: usiamo la cornice
+  }
+
+  function posizionaMano(r) {
+    const s = r.h * 0.22;
+    Object.assign(r.mano.style, { fontSize: s + 'px', left: (r.larg * 0.82) + 'px', top: (r.h * 0.18) + 'px' });
+  }
+
+  function aggiorna(r, dt) {
+    if (r.stato === 'fermo-scelto') { disegna(r, 0, 0, 1); return; }
+
+    r.timer -= dt;
+    if (r.timer <= 0) {
+      const p = Math.random();
+      if (r.stato === 'cammina' && p < 0.35) { r.stato = 'pausa'; r.timer = rnd(1, 3); }
+      else if (r.stato === 'cammina' && p < 0.5) { r.salto = 1; r.timer = rnd(2, 5); }
+      else {
+        r.stato = 'cammina'; r.timer = rnd(3, 8);
+        if (Math.random() < .4) r.vx *= -1;
+        r.ty = rnd(orizzonte() + H * 0.18, H - 40);
+      }
+    }
+
+    let bob = 0, rot = 0;
+    if (r.stato === 'cammina') {
+      r.x += r.vx * dt * profondita(r.y);
+      r.y += (r.ty - r.y) * Math.min(1, dt * 0.6);
+      r.fase += dt * Math.abs(r.vx) * 0.18;
+      bob = -Math.abs(Math.sin(r.fase)) * r.h * 0.04;
+      rot = Math.sin(r.fase) * 3;
+      const margine = r.larg / 2 + 10;
+      if (r.x < margine) { r.x = margine; r.vx = Math.abs(r.vx); }
+      if (r.x > W - margine) { r.x = W - margine; r.vx = -Math.abs(r.vx); }
+    } else {
+      r.fase += dt * 2;
+      bob = Math.sin(r.fase) * r.h * 0.006; // respiro
+    }
+    if (r.salto > 0) {
+      r.salto = Math.max(0, r.salto - dt * 2.2);
+      bob -= Math.sin((1 - r.salto) * Math.PI) * r.h * 0.18;
+    }
+    disegna(r, bob, rot, r.vx < 0 ? -1 : 1);
+  }
+
+  function disegna(r, bob, rot, verso) {
+    const s = profondita(r.y);
+    r.el.style.transform = `translate(${r.x - r.larg / 2}px, ${r.y - r.h}px) scale(${s})`;
+    r.el.style.zIndex = r === scelto ? 100000 : Math.round(r.y);
+    r.corpo.style.transform = r.stato === 'fermo-scelto' ? '' : `translateY(${bob}px) rotate(${rot}deg)`;
+    r.img.style.transform = `scaleX(${verso})`;
+  }
+
+  // ---------- zoom e saluto ----------
+  function zoomSu(r) {
+    if (scelto) { if (scelto === r) chiudiZoom(); return; }
+    scelto = r;
+    r.stato = 'fermo-scelto';
+    r.el.classList.add('scelto');
+    palco.classList.add('zoom');
+
+    const s = profondita(r.y);
+    const altezza = r.h * s;
+    const cx = r.x, cy = r.y - altezza / 2;
+    const k = Math.min(4, (H * 0.68) / altezza);
+    const tx = W / 2 - cx * k, ty = H * 0.44 - cy * k;
+    mondo.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+
+    r.attesa1 = setTimeout(() => {
+      r.el.classList.add('saluta');
+      const d = r.dati;
+      fumetto.innerHTML = '';
+      fumetto.append('Ciao! Sono ' + d.nome + ' 👋');
+      if (d.soprannome) { const sm = document.createElement('small'); sm.textContent = 'detto «' + d.soprannome + '»'; fumetto.append(sm); }
+      fumetto.classList.add('visibile');
+      parla('Ciao! Sono ' + d.nome + (d.soprannome ? ', detto ' + d.soprannome : ''));
+      r.attesa2 = setTimeout(() => chiudiZoom(), DURATA_SALUTO);
+    }, DURATA_ZOOM);
+  }
+
+  function chiudiZoom(subito = false) {
+    if (!scelto) return;
+    const r = scelto;
+    clearTimeout(r.attesa1); clearTimeout(r.attesa2);
+    fumetto.classList.remove('visibile');
+    r.el.classList.remove('saluta');
+    mondo.style.transform = '';
+    palco.classList.remove('zoom');
+    const riparti = () => {
+      r.el.classList.remove('scelto');
+      r.stato = 'cammina'; r.timer = rnd(2, 5); r.salto = 1; // piccolo saltello di ripartenza
+      if (scelto === r) scelto = null;
+    };
+    subito ? riparti() : setTimeout(riparti, DURATA_ZOOM * 0.8);
+    if (subito) scelto = null;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+
+  function parla(testo) {
+    if (!voceAttiva || !('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(testo);
+    u.lang = 'it-IT';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- ciclo ----------
+  function ciclo(t) {
+    const dt = Math.min(0.05, (t - ultimoT) / 1000);
+    ultimoT = t;
+    ragazzi.forEach(r => aggiorna(r, dt));
+    requestAnimationFrame(ciclo);
+  }
+
+  function misura() {
+    const vecchiW = W || 1, vecchiH = H || 1;
+    W = palco.clientWidth; H = palco.clientHeight;
+    ragazzi.forEach(r => {
+      r.x *= W / vecchiW; r.y *= H / vecchiH; r.ty = r.y;
+      r.h = altezzaBase(ragazzi.length);
+      r.el.style.height = r.h + 'px';
+      if (r.img.naturalWidth) { r.larg = r.h * r.img.naturalWidth / r.img.naturalHeight; r.el.style.width = r.larg + 'px'; posizionaMano(r); }
+    });
+  }
+
+  // ---------- comandi ----------
+  palco.addEventListener('click', () => chiudiZoom());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiZoom(); });
+  document.getElementById('voce').onclick = e => {
+    voceAttiva = !voceAttiva;
+    e.currentTarget.textContent = voceAttiva ? '🔊' : '🔇';
+  };
+  document.getElementById('schermo').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+  window.addEventListener('resize', () => { chiudiZoom(true); misura(); });
+
+  misura();
+  creaNuvole();
+  creaPulsanti();
+  requestAnimationFrame(ciclo);
+})();
+</script>
+</body>
+</html>
