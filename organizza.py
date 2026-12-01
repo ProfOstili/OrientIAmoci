@@ -30,7 +30,7 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent
 CLASSI = RADICE / "classi"
 ESTENSIONI = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
-LATO_MAX = 900  # px: le immagini più grandi vengono ridimensionate
+LATO_MAX = 1600  # px: le immagini più grandi vengono ridimensionate (nitide anche nello zoom)
 
 
 def pulisci(testo: str) -> str:

@@ -34,17 +34,18 @@ poi:
 ```bash
 python3 organizza.py importa CARTELLA_IMMAGINI --elenco elenco.csv
 ```
-Le immagini vengono copiate, rinominate e ridimensionate (max 900 px).
+Le immagini vengono copiate, rinominate e ridimensionate (max 1600 px).
 
 **A mano**: copia i file già rinominati in `classi/<classe>/` e poi lancia:
 ```bash
 python3 organizza.py aggiorna
 ```
 
-La cartella `classi/demo` contiene ragazzi di esempio: cancellala quando ci sono le classi vere
+La cartella `classi/prova` contiene le prime immagini di test: rinominala con la classe vera
 (e rilancia `aggiorna`).
 
 ## Consiglio sulle immagini
 Le immagini con **sfondo trasparente** (PNG) sembrano camminare davvero sul prato.
-Quelle con sfondo vengono mostrate come "figurine" con una cornice bianca.
+Quelle con sfondo vengono mostrate come "figurine" con una cornice bianca e non vengono
+mai specchiate (così le scritte nell'immagine restano leggibili).
 Le figure intere (dalla testa ai piedi) rendono meglio dei soli busti.

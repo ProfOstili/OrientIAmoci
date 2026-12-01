@@ -199,10 +199,9 @@
     r.ty = r.y;
     el.style.height = r.h + 'px';
     img.onload = () => {
-      r.larg = r.h * (img.naturalWidth / img.naturalHeight || 0.5);
-      el.style.width = r.larg + 'px';
-      if (haSfondo(img)) el.classList.add('cornice');
-      posizionaMano(r);
+      r.cornice = haSfondo(img);
+      el.classList.toggle('cornice', r.cornice);
+      dimensiona(r, n);
     };
     el.addEventListener('click', e => { e.stopPropagation(); zoomSu(r); });
     return r;
@@ -222,9 +221,23 @@
     } catch { return true; } // su file:// alcuni browser non permettono la lettura: usiamo la cornice
   }
 
+  // Altezza in base al numero di ragazzi; le immagini larghe (scene) vengono limitate anche in larghezza.
+  function dimensiona(r, n) {
+    const asp = (r.img.naturalWidth / r.img.naturalHeight) || 0.5;
+    const largMax = W * (n <= 6 ? 0.30 : n <= 12 ? 0.22 : n <= 20 ? 0.17 : 0.13);
+    r.h = Math.min(altezzaBase(n), largMax / asp);
+    r.larg = r.h * asp;
+    r.el.style.height = r.h + 'px';
+    r.el.style.width = r.larg + 'px';
+    posizionaMano(r);
+  }
+
   function posizionaMano(r) {
-    const s = r.h * 0.22;
-    Object.assign(r.mano.style, { fontSize: s + 'px', left: (r.larg * 0.82) + 'px', top: (r.h * 0.18) + 'px' });
+    const s = Math.min(r.h, r.larg) * 0.3;
+    const pos = r.cornice
+      ? { left: (r.larg - s * 0.6) + 'px', top: (-s * 0.55) + 'px' }      // figurina: mano sull'angolo
+      : { left: (r.larg * 0.82) + 'px', top: (r.h * 0.18) + 'px' };       // ritaglio: mano accanto alla spalla
+    Object.assign(r.mano.style, { fontSize: s + 'px', ...pos });
   }
 
   function aggiorna(r, dt) {
@@ -260,7 +273,8 @@
       r.salto = Math.max(0, r.salto - dt * 2.2);
       bob -= Math.sin((1 - r.salto) * Math.PI) * r.h * 0.18;
     }
-    disegna(r, bob, rot, r.vx < 0 ? -1 : 1);
+    // le figurine con sfondo non si specchiano, altrimenti le scritte risultano al contrario
+    disegna(r, bob, rot, r.cornice ? 1 : (r.vx < 0 ? -1 : 1));
   }
 
   function disegna(r, bob, rot, verso) {
@@ -282,7 +296,7 @@
     const s = profondita(r.y);
     const altezza = r.h * s;
     const cx = r.x, cy = r.y - altezza / 2;
-    const k = Math.min(4, (H * 0.68) / altezza);
+    const k = Math.min(4, (H * 0.68) / altezza, (W * 0.9) / (r.larg * s));
     const tx = W / 2 - cx * k, ty = H * 0.44 - cy * k;
     mondo.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
 
@@ -337,9 +351,7 @@
     W = palco.clientWidth; H = palco.clientHeight;
     ragazzi.forEach(r => {
       r.x *= W / vecchiW; r.y *= H / vecchiH; r.ty = r.y;
-      r.h = altezzaBase(ragazzi.length);
-      r.el.style.height = r.h + 'px';
-      if (r.img.naturalWidth) { r.larg = r.h * r.img.naturalWidth / r.img.naturalHeight; r.el.style.width = r.larg + 'px'; posizionaMano(r); }
+      if (r.img.naturalWidth) dimensiona(r, ragazzi.length);
     });
   }
 
