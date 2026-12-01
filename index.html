@@ -73,6 +73,8 @@
     text-align:center;white-space:nowrap;z-index:20}
   #fumetto.visibile{opacity:1;transform:translate(-50%,0) scale(1)}
   #fumetto small{display:block;font-size:.55em;font-weight:600;color:var(--accento)}
+  #fumetto .frase{display:block;font-size:.6em;font-weight:600;font-style:italic;color:#3a4a5e;margin-top:6px;
+    white-space:normal;max-width:80vw}
 
   #vuoto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
     font-size:20px;padding:24px;color:#2b3b4d}
@@ -104,7 +106,7 @@
   const fumetto = document.getElementById('fumetto');
   const navClassi = document.getElementById('classi');
 
-  const DURATA_SALUTO = 3200;   // ms in cui il ragazzo saluta
+  const DURATA_SALUTO = 4200;   // ms in cui il ragazzo saluta
   const DURATA_ZOOM = 900;      // ms dello zoom (uguale alla transition CSS)
 
   let ragazzi = [];
@@ -296,8 +298,8 @@
     const s = profondita(r.y);
     const altezza = r.h * s;
     const cx = r.x, cy = r.y - altezza / 2;
-    const k = Math.min(4, (H * 0.68) / altezza, (W * 0.9) / (r.larg * s));
-    const tx = W / 2 - cx * k, ty = H * 0.44 - cy * k;
+    const k = Math.min(4, (H * 0.60) / altezza, (W * 0.9) / (r.larg * s));
+    const tx = W / 2 - cx * k, ty = H * 0.38 - cy * k;
     mondo.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
 
     r.attesa1 = setTimeout(() => {
@@ -306,8 +308,9 @@
       fumetto.innerHTML = '';
       fumetto.append('Ciao! Sono ' + d.nome + ' 👋');
       if (d.soprannome) { const sm = document.createElement('small'); sm.textContent = 'detto «' + d.soprannome + '»'; fumetto.append(sm); }
+      if (d.frase) { const fr = document.createElement('span'); fr.className = 'frase'; fr.textContent = '“' + d.frase + '”'; fumetto.append(fr); }
       fumetto.classList.add('visibile');
-      parla('Ciao! Sono ' + d.nome + (d.soprannome ? ', detto ' + d.soprannome : ''));
+      parla('Ciao! Sono ' + d.nome + (d.soprannome ? ', detto ' + d.soprannome : '') + (d.frase ? '. ' + d.frase : ''));
       r.attesa2 = setTimeout(() => chiudiZoom(), DURATA_SALUTO);
     }, DURATA_ZOOM);
   }

@@ -11,9 +11,12 @@ Uso:
         python3 organizza.py importa CARTELLA_IMMAGINI --elenco elenco.csv
 
      elenco.csv (separatore ; oppure ,) con intestazione:
-        file;classe;nome;soprannome
-        IMG_0012.png;3A;Mario Rossi;Il Bomber
-        IMG_0013.png;3A;Giulia Bianchi;
+        file;classe;nome;soprannome;frase
+        IMG_0012.png;3A;Mario Rossi;Il Bomber;Passami la palla!
+        IMG_0013.png;3A;Giulia Bianchi;;
+
+     Le frasi tipiche finiscono in classi/<CLASSE>/frasi.csv (file;frase),
+     che si può modificare anche a mano (es. con Excel).
 
   2) Rigenerare solo il manifest dopo aver messo/rinominato file a mano:
         python3 organizza.py aggiorna
@@ -46,6 +49,24 @@ def nome_file(nome: str, soprannome: str, est: str) -> str:
     if soprannome and soprannome.strip():
         base += "-" + pulisci(soprannome)
     return base + est
+
+
+def leggi_frasi(cartella: Path) -> dict:
+    f = cartella / "frasi.csv"
+    if not f.is_file():
+        return {}
+    testo = f.read_text(encoding="utf-8-sig")
+    sep = ";" if testo.count(";") >= testo.count(",") else ","
+    return {(r.get("file") or "").strip(): (r.get("frase") or "").strip()
+            for r in csv.DictReader(testo.splitlines(), delimiter=sep)}
+
+
+def scrivi_frasi(cartella: Path, frasi: dict) -> None:
+    with open(cartella / "frasi.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["file", "frase"])
+        for nome in sorted(frasi):
+            w.writerow([nome, frasi[nome]])
 
 
 def copia_immagine(sorgente: Path, destinazione: Path) -> None:
@@ -83,6 +104,10 @@ def importa(cartella: Path, elenco: Path) -> None:
         nome = r.get("nome", "") or src.stem
         dest = CLASSI / classe / nome_file(nome, r.get("soprannome", ""), src.suffix.lower())
         copia_immagine(src, dest)
+        if r.get("frase"):
+            frasi = leggi_frasi(dest.parent)
+            frasi[dest.name] = r["frase"]
+            scrivi_frasi(dest.parent, frasi)
         print(f"  ✓ {src.name}  ->  {dest.relative_to(RADICE)}")
     aggiorna()
     if errori:
@@ -99,6 +124,7 @@ def aggiorna() -> None:
     if CLASSI.is_dir():
         for cartella in sorted(p for p in CLASSI.iterdir() if p.is_dir()):
             ragazzi = []
+            frasi = leggi_frasi(cartella)
             for f in sorted(cartella.iterdir()):
                 if f.suffix.lower() not in ESTENSIONI:
                     continue
@@ -106,6 +132,7 @@ def aggiorna() -> None:
                 ragazzi.append({
                     "nome": nome,
                     "soprannome": soprannome,
+                    "frase": frasi.get(f.name, ""),
                     "img": f"classi/{cartella.name}/{f.name}",
                 })
             if ragazzi:

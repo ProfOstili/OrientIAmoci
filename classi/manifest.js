@@ -1,25 +1,29 @@
 // File generato da organizza.py - non modificare a mano.
 window.CLASSI = {
-  "prova": [
+  "3A": [
     {
       "nome": "Francesco",
       "soprannome": "Fezio",
-      "img": "classi/prova/Francesco-Fezio.jpg"
+      "frase": "Mannaggina!",
+      "img": "classi/3A/Francesco-Fezio.jpg"
     },
     {
       "nome": "Giulia",
       "soprannome": "",
-      "img": "classi/prova/Giulia.jpg"
+      "frase": "Il boss finale non mi fa paura.",
+      "img": "classi/3A/Giulia.jpg"
     },
     {
       "nome": "Pietro",
       "soprannome": "",
-      "img": "classi/prova/Pietro.jpg"
+      "frase": "Ancora una partita e poi studio, giuro!",
+      "img": "classi/3A/Pietro.jpg"
     },
     {
       "nome": "Silvia",
       "soprannome": "",
-      "img": "classi/prova/Silvia.jpg"
+      "frase": "Chi ha visto il mio gatto pixelato?",
+      "img": "classi/3A/Silvia.jpg"
     }
   ]
 };

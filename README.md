@@ -26,9 +26,9 @@ Spazi → `_`; accenti e apostrofi vengono tolti dal nome del file.
 ## Aggiungere immagini
 **Con un elenco** (consigliato): metti le immagini in una cartella e prepara `elenco.csv`:
 ```
-file;classe;nome;soprannome
-IMG_0012.png;3A;Mario Rossi;Il Bomber
-IMG_0013.png;3A;Giulia Bianchi;
+file;classe;nome;soprannome;frase
+IMG_0012.png;3A;Mario Rossi;Il Bomber;Passami la palla!
+IMG_0013.png;3A;Giulia Bianchi;;
 ```
 poi:
 ```bash
@@ -41,8 +41,10 @@ Le immagini vengono copiate, rinominate e ridimensionate (max 1600 px).
 python3 organizza.py aggiorna
 ```
 
-La cartella `classi/prova` contiene le prime immagini di test: rinominala con la classe vera
-(e rilancia `aggiorna`).
+## Frasi tipiche
+Ogni classe ha un file `classi/<classe>/frasi.csv` (colonne `file;frase`) con la frase che il
+ragazzo dice quando saluta. Si può modificare con Excel; dopo ogni modifica lancia
+`python3 organizza.py aggiorna`. Le frasi della 3A di prova sono inventate.
 
 ## Consiglio sulle immagini
 Le immagini con **sfondo trasparente** (PNG) sembrano camminare davvero sul prato.
