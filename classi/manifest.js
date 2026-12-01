@@ -2,6 +2,12 @@
 window.CLASSI = {
   "3A": [
     {
+      "nome": "Alessandro",
+      "soprannome": "Ale",
+      "frase": "Un ultimo livello e mi fermo.",
+      "img": "classi/3A/Alessandro-Ale.jpg"
+    },
+    {
       "nome": "Francesco",
       "soprannome": "Fezio",
       "frase": "Mannaggina!",
@@ -24,6 +30,12 @@ window.CLASSI = {
       "soprannome": "",
       "frase": "Chi ha visto il mio gatto pixelato?",
       "img": "classi/3A/Silvia.jpg"
+    },
+    {
+      "nome": "Tommaso",
+      "soprannome": "",
+      "frase": "Senza musica non parto!",
+      "img": "classi/3A/Tommaso.jpg"
     }
   ]
 };
